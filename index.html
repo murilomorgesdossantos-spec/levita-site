@@ -194,12 +194,12 @@ button{font-family:inherit;cursor:pointer}
 <div class="ctlx">
 <div class="err"><span>Erro atual</span><b id="err">0.000</b></div>
 <label>SetPoint (mm)<output></output><input type="range" id="sp" min="6" max="8" step=".1" value="7"></label>
-<label>Vão inicial (mm)<output></output><input type="range" id="y0" min="0" max="10" step=".1" value="2"></label>
+<label>Posição inicial (mm)<output></output><input type="range" id="y0" min="0" max="10" step=".1" value="2"></label>
 <label>Proporcional (Kp)<output></output><input type="range" id="kp" min="0" max="10" step=".1" value="5.5"></label>
 <label>Integral (Ki)<output></output><input type="range" id="ki" min="0" max="10" step=".05" value="0.5"></label>
 <label>Derivativo (Kd)<output></output><input type="range" id="kd" min="0" max="3" step=".01" value="0.05"></label>
 <div class="row"><button class="btn fill lg" id="go">Iniciar simulação</button><button class="btn ghost lg" id="rs">Resetar</button></div>
-<p class="note" id="nt">Com Kp baixo demais o ímã não se sustenta; sem Kd ele oscila; sem Ki fica com erro residual. No ímã real, SetPoint 540 equivale a 6 mm e 600 a 8 mm; acima de 8 mm há overshoot e o ímã gruda, abaixo de 6 mm ele nem levita.</p>
+<p class="note" id="nt">Com Kp baixo demais o ímã não se sustenta; sem Kd ele oscila; sem Ki fica com erro residual. No protótipo, foram informados os pares experimentais: setpoint ADC 540 corresponde a 8 mm, 570 a 7 mm e 600 a 6 mm. São pontos discretos; esta simulação usa uma planta simplificada e não representa uma calibração completa do protótipo.</p>
 </div></div></div></section>
 
 <div class="snav"><button id="navup" type="button" aria-label="Seção anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button><button id="navdown" type="button" aria-label="Próxima seção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
@@ -233,9 +233,9 @@ function step(){var e=P.sp-y,L=UM/Math.max(P.ki,.05);
 function draw(){var c=$('cv'),r=devicePixelRatio||1,W=c.clientWidth,h=c.clientHeight;
  if(c.width!=Math.round(W*r)){c.width=Math.round(W*r);c.height=Math.round(h*r)}
  var g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,h);
- /* eixo: 0 mm = face do eletroímã (topo), o vão cresce para baixo, como na bancada */
- var rw=Math.min(170,W*.3),Y=function(q){return 76+q/10*(h-140)},px=rw+44,pw=W-px-16;
- var hw=Math.min(40,rw*.24),cx=rw-hw-12,dw=hw*.62,y0f=Y(0),ym=Y(y);
+ /* Coordenada vertical: 10 mm no topo e 0 mm na base; o vão físico é 10 - posição. */
+ var rw=Math.min(170,W*.3),Y=function(q){return 76+(10-q)/10*(h-140)},px=rw+44,pw=W-px-16;
+ var hw=Math.min(40,rw*.24),cx=rw-hw-12,dw=hw*.62,y0f=Y(10),ym=Y(y);
  g.font='700 14px Inter,sans-serif';g.lineWidth=1.5;
  /* linha do SetPoint */
  g.strokeStyle='#fb4903';g.setLineDash([6,5]);g.lineWidth=2;g.beginPath();g.moveTo(8,Y(P.sp));g.lineTo(W-8,Y(P.sp));g.stroke();g.setLineDash([]);
@@ -261,7 +261,7 @@ function draw(){var c=$('cv'),r=devicePixelRatio||1,W=c.clientWidth,h=c.clientHe
  g.fillStyle=dg;g.strokeStyle='#333';g.lineWidth=1.2;
  for(var d=0;d<3;d++){g.beginPath();g.roundRect(cx-dw,ym+d*dh,dw*2,dh,3);g.fill();g.stroke()}
  /* cota do vão (tracejado vermelho + seta), como na foto */
- var ax=28,gap=+y;g.strokeStyle='#e5231b';g.fillStyle='#e5231b';g.lineWidth=1.5;g.setLineDash([6,4]);
+ var ax=28,gap=10-y;g.strokeStyle='#e5231b';g.fillStyle='#e5231b';g.lineWidth=1.5;g.setLineDash([6,4]);
  g.beginPath();g.moveTo(6,y0f);g.lineTo(cx-hw,y0f);g.moveTo(6,ym);g.lineTo(cx-dw,ym);g.stroke();g.setLineDash([]);
  if(ym-y0f>10){g.beginPath();g.moveTo(ax,y0f+1);g.lineTo(ax,ym-1);g.stroke();
   g.beginPath();g.moveTo(ax,y0f+1);g.lineTo(ax-4,y0f+8);g.lineTo(ax+4,y0f+8);g.closePath();g.fill();
